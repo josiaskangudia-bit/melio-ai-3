@@ -1,12 +1,9 @@
-<!DOCTYPE html>
-<html lang="fr">
+<!DOCTYPE html><html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
-<title>MELIO AI</title>
-
-<style>
+<title>MELIO AI</title><style>
 * { box-sizing: border-box; }
 
 body {
@@ -210,21 +207,14 @@ button:disabled { opacity: .5; }
   .welcome h1 { font-size: 26px; }
   .cards { grid-template-columns: 1fr; }
 }
-</style>
-</head>
-
-<body>
-
-<header>
+</style></head><body><header>
   <div class="brand">
     <div class="logo">✦</div>
     <div>
       <h2>MELIO AI</h2>
       <small>Version 4.0.0</small>
     </div>
-  </div>
-
-  <div class="header-right">
+  </div>  <div class="header-right">
     <div class="settings">
       ⚙️ Langue
       <select id="language">
@@ -239,63 +229,45 @@ button:disabled { opacity: .5; }
         <option value="it">🇮🇹 Italiano</option>
         <option value="ru">🇷🇺 Русский</option>
       </select>
-    </div>
+    </div><div class="clock">
+  <div id="heure">--:--:--</div>
+  <div id="date">Chargement...</div>
+</div>
 
-    <div class="clock">
-      <div id="heure">--:--:--</div>
-      <div id="date">Chargement...</div>
-    </div>
   </div>
-</header>
-
-<main>
-
-<section class="welcome" id="welcome">
+</header><main><section class="welcome" id="welcome">
   <h1>Bonjour ! 👋</h1>
   <p>
     Je suis MELIO, ton assistant intelligent.<br>
     Comment puis-je t'aider aujourd'hui ?
-  </p>
-
-  <div class="cards">
+  </p>  <div class="cards">
     <button class="card" onclick="proposer('Aide-moi à faire mes devoirs.')">
       <strong>📚 Études</strong>
       <span>Comprendre et apprendre.</span>
-    </button>
+    </button><button class="card" onclick="proposer('Explique-moi une notion scientifique.')">
+  <strong>🔬 Sciences</strong>
+  <span>Mathématiques et physique.</span>
+</button>
 
-    <button class="card" onclick="proposer('Explique-moi une notion scientifique.')">
-      <strong>🔬 Sciences</strong>
-      <span>Mathématiques et physique.</span>
-    </button>
+<button class="card" onclick="proposer('Aide-moi à programmer un projet.')">
+  <strong>💻 Programmation</strong>
+  <span>Créer et apprendre à coder.</span>
+</button>
 
-    <button class="card" onclick="proposer('Aide-moi à programmer un projet.')">
-      <strong>💻 Programmation</strong>
-      <span>Créer et apprendre à coder.</span>
-    </button>
+<button class="card" onclick="proposer('Raconte-moi une énigme difficile.')">
+  <strong>🧩 Énigmes</strong>
+  <span>Tester mon intelligence.</span>
+</button>
 
-    <button class="card" onclick="proposer('Raconte-moi une énigme difficile.')">
-      <strong>🧩 Énigmes</strong>
-      <span>Tester mon intelligence.</span>
-    </button>
   </div>
-</section>
-
-<div id="messages"></div>
-<div id="status">MELIO est prêt à discuter.</div>
-
-</main>
-
-<div class="input-area">
+</section><div id="messages"></div>
+<div id="status">MELIO est prêt à discuter.</div></main><div class="input-area">
   <input id="question"
     placeholder="Écris ton message à MELIO..."
-    autocomplete="off">
-
-  <button class="send" id="sendButton" onclick="envoyer()">
+    autocomplete="off">  <button class="send" id="sendButton" onclick="envoyer()">
     Envoyer
   </button>
-</div>
-
-<script>
+</div><script>
 const WORKER_URL =
 "https://melio-ai-3.josiaskangudia.workers.dev/";
 
@@ -347,93 +319,180 @@ function nettoyerTexte(texte) {
   let html = zone.innerHTML;
 
   html = html.replace(/```([\s\S]*?)```/g,
-    "<pre><code>$1</code></pre>");
+    "<pre><code>$1</code></pre>");html = html.replace(/^### (.$)/gm, "<h3>$1</h3>");
+html = html.replace(/^## (.$)/gm, "<h2>$1</h2>");
+html = html.replace(/**(.?)**/g, "<strong>$1</strong>");
+html = html.replace(/*(.?)*/g, "<em>$1</em>");
+html = html.replace(/"([^"]+)`/g, "<code>$1</code>");
+html = html.replace(/\n/g, "<br>");
 
-  html = html.replace(/^### (.*$)/gm, "<h3>$1</h3>");
-  html = html.replace(/^## (.*$)/gm, "<h2>$1</h2>");
-  html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-  html = html.replace(/\*(.*?)\*/g, "<em>$1</em>");
-  html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
-  html = html.replace(/\n/g, "<br>");
-
-  return html;
+return html;
 }
 
 function afficher(texte, classe) {
-  const div = document.createElement("div");
-  div.className = "message " + classe;
+const div = document.createElement("div");
+div.className = "message " + classe;
 
-  if (classe === "bot") {
-    div.innerHTML = nettoyerTexte(texte);
-  } else {
-    div.textContent = texte;
-  }
+if (classe === "bot") {
+div.innerHTML = nettoyerTexte(texte);
+} else {
+div.textContent = texte;
+}
 
-  messages.appendChild(div);
+messages.appendChild(div);
+window.scrollTo(0, document.body.scrollHeight);
+
+return div;
+}
+
+function extraireTexte(objet) {
+if (typeof objet.response === "string") {
+return objet.response;
+}
+
+const contenu = objet.choices?.[0]?.delta?.content;
+
+if (typeof contenu === "string") {
+return contenu;
+}
+
+const texte = objet.choices?.[0]?.text;
+
+if (typeof texte === "string") {
+return texte;
+}
+
+return "";
+}
+
+async function lireFlux(response, zoneReponse) {
+if (!response.body) {
+throw new Error("Flux de réponse indisponible.");
+}
+
+const lecteur = response.body.getReader();
+const decodeur = new TextDecoder();
+
+let tampon = "";
+let reponseComplete = "";
+
+function traiterLigne(ligne) {
+const ligneNettoyee = ligne.trim();
+
+if (!ligneNettoyee.startsWith("data:")) return;
+
+const donnees = ligneNettoyee.slice(5).trim();
+
+if (!donnees || donnees === "[DONE]") return;
+
+let objet;
+
+try {
+  objet = JSON.parse(donnees);
+} catch {
+  return;
+}
+
+const morceau = extraireTexte(objet);
+
+if (morceau) {
+  reponseComplete += morceau;
+  zoneReponse.innerHTML = nettoyerTexte(reponseComplete);
   window.scrollTo(0, document.body.scrollHeight);
+}
 
-  return div;
+}
+
+while (true) {
+const { value, done } = await lecteur.read();
+
+tampon += decodeur.decode(value || new Uint8Array(), {
+  stream: !done
+});
+
+const lignes = tampon.split("\n");
+tampon = lignes.pop() || "";
+
+for (const ligne of lignes) {
+  traiterLigne(ligne);
+}
+
+if (done) break;
+
+}
+
+if (tampon.trim()) {
+traiterLigne(tampon);
+}
+
+if (!reponseComplete.trim()) {
+throw new Error("Aucun texte reçu du modèle.");
+}
+
+return reponseComplete;
 }
 
 async function envoyer() {
-  const texte = input.value.trim();
+const texte = input.value.trim();
 
-  if (!texte || button.disabled) return;
+if (!texte || button.disabled) return;
 
-  document.getElementById("welcome").style.display = "none";
+document.getElementById("welcome").style.display = "none";
 
-  afficher(texte, "user");
-  input.value = "";
+afficher(texte, "user");
+input.value = "";
 
-  button.disabled = true;
-  status.textContent = "MELIO réfléchit...";
+button.disabled = true;
+status.textContent = "MELIO prépare sa réponse...";
 
-  const reponse = afficher("Je réfléchis...", "bot");
-  const maintenant = new Date();
+const reponse = afficher("", "bot");
+const maintenant = new Date();
+
+try {
+const resultat = await fetch(WORKER_URL, {
+method: "POST",
+headers: {
+"Content-Type": "application/json"
+},
+body: JSON.stringify({
+message: texte,
+language: languageSelect.value,
+date: maintenant.toLocaleDateString("fr-FR"),
+heure: maintenant.toLocaleTimeString("fr-FR"),
+fuseau: Intl.DateTimeFormat().resolvedOptions().timeZone
+})
+});
+
+if (!resultat.ok) {
+  let erreur = "Erreur du serveur.";
 
   try {
-    const resultat = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        message: texte,
-        language: languageSelect.value,
-        date: maintenant.toLocaleDateString("fr-FR"),
-        heure: maintenant.toLocaleTimeString("fr-FR"),
-        fuseau: Intl.DateTimeFormat().resolvedOptions().timeZone
-      })
-    });
-
     const donnees = await resultat.json();
+    erreur = donnees.error || erreur;
+  } catch {}
 
-    if (!resultat.ok) {
-      throw new Error(donnees.error || "Erreur du serveur.");
-    }
+  throw new Error(erreur);
+}
 
-    if (!donnees.response) {
-      throw new Error("Réponse vide.");
-    }
+await lireFlux(resultat, reponse);
 
-    reponse.innerHTML = nettoyerTexte(donnees.response);
-    status.textContent = "MELIO est prêt.";
+status.textContent = "MELIO est prêt.";
 
-  } catch (erreur) {
-    reponse.textContent =
-      "Je rencontre un problème de connexion. Réessaie.";
+} catch (erreur) {
+reponse.textContent =
+"Je rencontre un problème de connexion. Réessaie.";
 
-    status.textContent = "Problème de connexion.";
-    console.error(erreur);
+status.textContent = "Problème de connexion.";
+console.error("Erreur MELIO :", erreur);
 
-  } finally {
-    button.disabled = false;
-    input.focus();
-  }
+} finally {
+button.disabled = false;
+input.focus();
+}
 }
 
 input.addEventListener("keydown", function(event) {
-  if (event.key === "Enter") envoyer();
+if (event.key === "Enter") envoyer();
 });
 </script>
 
