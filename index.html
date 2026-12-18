@@ -345,93 +345,6 @@ window.scrollTo(0, document.body.scrollHeight);
 return div;
 }
 
-function extraireTexte(objet) {
-if (typeof objet.response === "string") {
-return objet.response;
-}
-
-const contenu = objet.choices?.[0]?.delta?.content;
-
-if (typeof contenu === "string") {
-return contenu;
-}
-
-const texte = objet.choices?.[0]?.text;
-
-if (typeof texte === "string") {
-return texte;
-}
-
-return "";
-}
-
-async function lireFlux(response, zoneReponse) {
-if (!response.body) {
-throw new Error("Flux de réponse indisponible.");
-}
-
-const lecteur = response.body.getReader();
-const decodeur = new TextDecoder();
-
-let tampon = "";
-let reponseComplete = "";
-
-function traiterLigne(ligne) {
-const ligneNettoyee = ligne.trim();
-
-if (!ligneNettoyee.startsWith("data:")) return;
-
-const donnees = ligneNettoyee.slice(5).trim();
-
-if (!donnees || donnees === "[DONE]") return;
-
-let objet;
-
-try {
-  objet = JSON.parse(donnees);
-} catch {
-  return;
-}
-
-const morceau = extraireTexte(objet);
-
-if (morceau) {
-  reponseComplete += morceau;
-  zoneReponse.innerHTML = nettoyerTexte(reponseComplete);
-  window.scrollTo(0, document.body.scrollHeight);
-}
-
-}
-
-while (true) {
-const { value, done } = await lecteur.read();
-
-tampon += decodeur.decode(value || new Uint8Array(), {
-  stream: !done
-});
-
-const lignes = tampon.split("\n");
-tampon = lignes.pop() || "";
-
-for (const ligne of lignes) {
-  traiterLigne(ligne);
-}
-
-if (done) break;
-
-}
-
-if (tampon.trim()) {
-traiterLigne(tampon);
-}
-
-if (!reponseComplete.trim()) {
-throw new Error("Aucun texte reçu du modèle.");
-}
-
-return reponseComplete;
-}
-
 async function envoyer() {
 const texte = input.value.trim();
 
@@ -443,9 +356,9 @@ afficher(texte, "user");
 input.value = "";
 
 button.disabled = true;
-status.textContent = "MELIO prépare sa réponse...";
+status.textContent = "MELIO réfléchit...";
 
-const reponse = afficher("", "bot");
+const reponse = afficher("Connexion à MELIO...", "bot");
 const maintenant = new Date();
 
 try {
@@ -463,25 +376,22 @@ fuseau: Intl.DateTimeFormat().resolvedOptions().timeZone
 })
 });
 
+const donnees = await resultat.json();
+
 if (!resultat.ok) {
-  let erreur = "Erreur du serveur.";
-
-  try {
-    const donnees = await resultat.json();
-    erreur = donnees.error || erreur;
-  } catch {}
-
-  throw new Error(erreur);
+  throw new Error(donnees.error || "Erreur du serveur.");
 }
 
-await lireFlux(resultat, reponse);
+if (typeof donnees.response !== "string" ||
+    !donnees.response.trim()) {
+  throw new Error("Réponse vide du modèle.");
+}
 
+reponse.innerHTML = nettoyerTexte(donnees.response);
 status.textContent = "MELIO est prêt.";
 
 } catch (erreur) {
-reponse.textContent =
-"Je rencontre un problème de connexion. Réessaie.";
-
+reponse.textContent = "Erreur : " + erreur.message;
 status.textContent = "Problème de connexion.";
 console.error("Erreur MELIO :", erreur);
 
@@ -497,4 +407,4 @@ if (event.key === "Enter") envoyer();
 </script>
 
 </body>
-  </html>
+            </html>
