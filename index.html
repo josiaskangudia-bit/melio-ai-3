@@ -4,7 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
 <title>MELIO AI</title><style>
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -21,7 +23,7 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   flex-wrap: wrap;
 }
 
@@ -32,13 +34,13 @@ header {
 }
 
 .logo {
-  width: 43px;
-  height: 43px;
-  border-radius: 13px;
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
   background: #10a37f;
   display: grid;
   place-items: center;
-  font-size: 23px;
+  font-size: 25px;
 }
 
 .brand h2 {
@@ -46,19 +48,14 @@ header {
   font-size: 21px;
 }
 
-.brand small { color: #9ca3af; }
+.brand small {
+  color: #9ca3af;
+}
 
 .header-right {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.clock {
-  text-align: right;
-  font-size: 12px;
-  color: #d1d5db;
-  line-height: 1.7;
 }
 
 .settings {
@@ -75,15 +72,22 @@ header {
   background: #101827;
   color: white;
   border: 1px solid #40506a;
-  padding: 7px;
+  padding: 8px;
   border-radius: 7px;
   max-width: 145px;
+}
+
+.clock {
+  text-align: right;
+  font-size: 12px;
+  color: #d1d5db;
+  line-height: 1.7;
 }
 
 main {
   max-width: 850px;
   margin: auto;
-  padding: 25px 17px 110px;
+  padding: 25px 17px 115px;
 }
 
 .welcome {
@@ -201,11 +205,18 @@ button.send {
   font-weight: bold;
 }
 
-button:disabled { opacity: .5; }
+button:disabled {
+  opacity: .5;
+}
 
 @media(max-width: 500px) {
-  .welcome h1 { font-size: 26px; }
-  .cards { grid-template-columns: 1fr; }
+  .welcome h1 {
+    font-size: 26px;
+  }
+
+  .cards {
+    grid-template-columns: 1fr;
+  }
 }
 </style></head><body><header>
   <div class="brand">
@@ -262,9 +273,11 @@ button:disabled { opacity: .5; }
   </div>
 </section><div id="messages"></div>
 <div id="status">MELIO est prêt à discuter.</div></main><div class="input-area">
-  <input id="question"
+  <input
+    id="question"
     placeholder="Écris ton message à MELIO..."
-    autocomplete="off">  <button class="send" id="sendButton" onclick="envoyer()">
+    autocomplete="off"
+  >  <button class="send" id="sendButton" onclick="envoyer()">
     Envoyer
   </button>
 </div><script>
@@ -277,10 +290,12 @@ const status = document.getElementById("status");
 const button = document.getElementById("sendButton");
 const languageSelect = document.getElementById("language");
 
-const langueSauvegardee = localStorage.getItem("melio_language");
+const savedLanguage = localStorage.getItem("melio_language");
 
-if (langueSauvegardee) {
-  languageSelect.value = langueSauvegardee;
+if (savedLanguage && languageSelect.querySelector(
+  'option[value="' + savedLanguage + '"]'
+)) {
+  languageSelect.value = savedLanguage;
 }
 
 languageSelect.addEventListener("change", function() {
@@ -290,13 +305,13 @@ languageSelect.addEventListener("change", function() {
 });
 
 function actualiserHorloge() {
-  const maintenant = new Date();
+  const now = new Date();
 
   document.getElementById("heure").textContent =
-    maintenant.toLocaleTimeString("fr-FR");
+    now.toLocaleTimeString("fr-FR");
 
   document.getElementById("date").textContent =
-    maintenant.toLocaleDateString("fr-FR", {
+    now.toLocaleDateString("fr-FR", {
       weekday: "long",
       day: "numeric",
       month: "long",
@@ -359,22 +374,32 @@ button.disabled = true;
 status.textContent = "MELIO réfléchit...";
 
 const reponse = afficher("Connexion à MELIO...", "bot");
-const maintenant = new Date();
+const now = new Date();
 
 try {
-const resultat = await fetch(WORKER_URL, {
-method: "POST",
-headers: {
-"Content-Type": "application/json"
-},
-body: JSON.stringify({
-message: texte,
-language: languageSelect.value,
-date: maintenant.toLocaleDateString("fr-FR"),
-heure: maintenant.toLocaleTimeString("fr-FR"),
-fuseau: Intl.DateTimeFormat().resolvedOptions().timeZone
-})
-});
+const controller = new AbortController();
+const timeout = setTimeout(() => controller.abort(), 90000);
+
+let resultat;
+
+try {
+  resultat = await fetch(WORKER_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      message: texte,
+      language: languageSelect.value,
+      date: now.toLocaleDateString("fr-FR"),
+      heure: now.toLocaleTimeString("fr-FR"),
+      fuseau: Intl.DateTimeFormat().resolvedOptions().timeZone
+    }),
+    signal: controller.signal
+  });
+} finally {
+  clearTimeout(timeout);
+}
 
 const donnees = await resultat.json();
 
@@ -382,8 +407,10 @@ if (!resultat.ok) {
   throw new Error(donnees.error || "Erreur du serveur.");
 }
 
-if (typeof donnees.response !== "string" ||
-    !donnees.response.trim()) {
+if (
+  typeof donnees.response !== "string" ||
+  !donnees.response.trim()
+) {
   throw new Error("Réponse vide du modèle.");
 }
 
@@ -391,7 +418,12 @@ reponse.innerHTML = nettoyerTexte(donnees.response);
 status.textContent = "MELIO est prêt.";
 
 } catch (erreur) {
+if (erreur.name === "AbortError") {
+reponse.textContent = "Le délai de réponse est dépassé. Réessaie.";
+} else {
 reponse.textContent = "Erreur : " + erreur.message;
+}
+
 status.textContent = "Problème de connexion.";
 console.error("Erreur MELIO :", erreur);
 
@@ -402,9 +434,11 @@ input.focus();
 }
 
 input.addEventListener("keydown", function(event) {
-if (event.key === "Enter") envoyer();
+if (event.key === "Enter") {
+envoyer();
+}
 });
 </script>
 
 </body>
-            </html>
+</html>
