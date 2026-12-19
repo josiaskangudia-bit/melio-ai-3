@@ -3,10 +3,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101827">
-<title>MELIO AI</title><style>
-* {
-  box-sizing: border-box;
-}
+<title>MELIO AI 4.0</title><style>
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -48,9 +46,7 @@ header {
   font-size: 21px;
 }
 
-.brand small {
-  color: #9ca3af;
-}
+.brand small { color: #9ca3af; }
 
 .header-right {
   display: flex;
@@ -205,18 +201,11 @@ button.send {
   font-weight: bold;
 }
 
-button:disabled {
-  opacity: .5;
-}
+button:disabled { opacity: .5; }
 
 @media(max-width: 500px) {
-  .welcome h1 {
-    font-size: 26px;
-  }
-
-  .cards {
-    grid-template-columns: 1fr;
-  }
+  .welcome h1 { font-size: 26px; }
+  .cards { grid-template-columns: 1fr; }
 }
 </style></head><body><header>
   <div class="brand">
@@ -273,16 +262,14 @@ button:disabled {
   </div>
 </section><div id="messages"></div>
 <div id="status">MELIO est prêt à discuter.</div></main><div class="input-area">
-  <input
-    id="question"
+  <input id="question"
     placeholder="Écris ton message à MELIO..."
-    autocomplete="off"
-  >  <button class="send" id="sendButton" onclick="envoyer()">
+    autocomplete="off">  <button class="send" id="sendButton" onclick="envoyer()">
     Envoyer
   </button>
 </div><script>
 const WORKER_URL =
-"https://melio-ai-3.josiaskangudia.workers.dev/";
+"https://melio-ai-new.josiaskangudia.workers.dev/";
 
 const input = document.getElementById("question");
 const messages = document.getElementById("messages");
@@ -376,30 +363,24 @@ status.textContent = "MELIO réfléchit...";
 const reponse = afficher("Connexion à MELIO...", "bot");
 const now = new Date();
 
-try {
 const controller = new AbortController();
 const timeout = setTimeout(() => controller.abort(), 90000);
 
-let resultat;
-
 try {
-  resultat = await fetch(WORKER_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      message: texte,
-      language: languageSelect.value,
-      date: now.toLocaleDateString("fr-FR"),
-      heure: now.toLocaleTimeString("fr-FR"),
-      fuseau: Intl.DateTimeFormat().resolvedOptions().timeZone
-    }),
-    signal: controller.signal
-  });
-} finally {
-  clearTimeout(timeout);
-}
+const resultat = await fetch(WORKER_URL, {
+method: "POST",
+headers: {
+"Content-Type": "application/json"
+},
+body: JSON.stringify({
+message: texte,
+language: languageSelect.value,
+date: now.toLocaleDateString("fr-FR"),
+heure: now.toLocaleTimeString("fr-FR"),
+fuseau: Intl.DateTimeFormat().resolvedOptions().timeZone
+}),
+signal: controller.signal
+});
 
 const donnees = await resultat.json();
 
@@ -428,15 +409,14 @@ status.textContent = "Problème de connexion.";
 console.error("Erreur MELIO :", erreur);
 
 } finally {
+clearTimeout(timeout);
 button.disabled = false;
 input.focus();
 }
 }
 
 input.addEventListener("keydown", function(event) {
-if (event.key === "Enter") {
-envoyer();
-}
+if (event.key === "Enter") envoyer();
 });
 </script>
 
